@@ -1,6 +1,6 @@
 /*
  * Plêiade · site institucional.
- * O céu que acende, a Aurora que guia, a supernova da INNOVAR, o pulsar da Pulsar, a távola e o jogo de ligar os pontos.
+ * O céu que acende, a Aurora que guia, a supernova da INNOVAR, o pulsar da Pulsar, a nebulosa da Nebulosa Studios, a távola e o jogo de ligar os pontos.
  * Sem bibliotecas. Quem pede menos movimento recebe tudo parado e legível.
  */
 (() => {
@@ -594,7 +594,7 @@
   parte(() => {
     const falas = {
       marcas: "Cada marca aqui é um fenômeno. Spoiler: uma delas explode.",
-      tavola: "Quatro lugares vagos. A gente guarda a cadeira.",
+      tavola: "Três lugares vagos. A gente guarda a cadeira.",
       jogo: "Intervalo. Bora ligar uns pontos?",
       rotas: "Escolha uma rota. Eu fico de olho daqui.",
     };
@@ -1677,6 +1677,113 @@
       espera = setTimeout(montar, 150);
     });
     montar();
+  });
+
+  /* ---------- Nebulosa Studios: a nebulosa da Lagoa, com a Nebi no miolo ---------- */
+  parte(() => {
+    const caixa = $("[data-estudio]");
+    const cv = $("canvas", caixa);
+    const botao = $("[data-acordar]", caixa);
+    const gl = cv.getContext("webgl", { antialias: false, premultipliedAlpha: true, alpha: true });
+    const inicio = performance.now();
+    let visivel = false;
+    let rodando = false;
+    let forca = 0;
+    let forcaAlvo = 0;
+    let acordada = false;
+
+    function acordar() {
+      if (!acordada) {
+        acordada = true;
+        caixa.classList.add("estudio--acordada");
+        guia.dizer("Essa é a Nebi. Ela mora na Nebulosa e acende cada jogo novo.", { chave: "estudio" });
+      }
+      forcaAlvo = 2.2;
+      if (calmo) desenhar(12);
+    }
+    caixa.addEventListener("click", acordar);
+    botao.addEventListener("click", (e) => { e.stopPropagation(); acordar(); });
+
+    if (!gl) return; // sem WebGL fica só o fundo do céu, e os olhos abrem mesmo assim
+
+    const VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+    const FS = [
+      "precision highp float;",
+      "uniform vec2 r;uniform float t,mf;uniform vec3 k0,k1,k2,k3,k4,k5,nuc;",
+      "float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
+      "float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}",
+      "float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}",
+      "float bola(vec2 w,vec2 c,float k){vec2 d=w-c;return k/(dot(d,d)+.012);}",
+      "void main(){",
+      " vec2 uv=(gl_FragCoord.xy-.5*r)/min(r.x,r.y);float tt=t*.06;",
+      " vec2 c0=uv-vec2(0.,.04);float infl=exp(-dot(c0,c0)*5.)*mf;vec2 p=uv+vec2(-c0.y,c0.x)*infl*.5;",
+      " vec2 q=vec2(fbm(p*1.6+vec2(tt,-tt*.6)),fbm(p*1.6+vec2(5.2-tt*.7,1.3+tt)));",
+      " vec2 q2=vec2(fbm(p*3.+q*2.+vec2(1.7,9.2)+tt*1.3),fbm(p*3.+q*2.+vec2(8.3,2.8)-tt*1.1));",
+      " vec2 w=p+.32*(q-.5)+.1*(q2-.5);",
+      " float nuvem=smoothstep(.2,.66,fbm(w*1.4+q2*.9));",
+      " vec2 nl=(w-vec2(0.,.04))*1.6;",
+      " float f=bola(nl,vec2(-.04+.02*sin(t*.45),-.01),.06)+bola(nl,vec2(.15,.06+.02*cos(t*.38)),.032)+bola(nl,vec2(-.19,.11),.022)+bola(nl,vec2(.05,-.17),.026)+bola(nl,vec2(-.02,.19+.02*cos(t*.33)),.018);",
+      " float corpo=smoothstep(.9,3.2,f);float d=fbm(w*4.5+q2*1.6-tt*2.);",
+      " float dens=clamp(nuvem*(.3+.9*d)+corpo*(.25+1.05*d),0.,1.);",
+      " float temp=smoothstep(-.35,.35,uv.x*1.3+(fbm(w*1.2+vec2(3.1,7.7))-.5)*1.2);",
+      " vec3 cl=mix(mix(k0,k1,smoothstep(.15,.7,dens)),mix(k2,k3,smoothstep(.25,.85,dens)),temp);",
+      " cl=mix(cl,k4,clamp((1.-abs(temp*2.-1.))*.7*smoothstep(.2,.6,dens)*(.4+fbm(w*5.+q*2.)),0.,1.));",
+      " vec2 nc=uv-vec2(0.,.0);float rosto=exp(-dot(nc,nc)*14.);",
+      " cl*=1.-smoothstep(.58,.82,fbm(w*5.5-q2*1.4+tt*1.3))*(1.-rosto)*.65*smoothstep(.15,.5,dens);",
+      " cl=mix(cl,k5,exp(-dot(nc,nc)*30.)*.6*corpo);cl*=1.25;",
+      " float nucleo=exp(-dot(nc,nc)*300.);cl=mix(cl,nuc,clamp(nucleo*.9+exp(-dot(nc,nc)*20.)*.1*corpo,0.,1.));",
+      " float a=clamp(dens*1.3+nucleo,0.,1.);",
+      " gl_FragColor=vec4(cl*a,a);",
+      "}",
+    ].join("\n");
+
+    const sh = (tipo, src) => { const s = gl.createShader(tipo); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
+    const v = sh(gl.VERTEX_SHADER, VS);
+    const f = sh(gl.FRAGMENT_SHADER, FS);
+    if (!v || !f) return;
+    const pr = gl.createProgram();
+    gl.attachShader(pr, v); gl.attachShader(pr, f); gl.linkProgram(pr); gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, "p");
+    gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const U = {};
+    ["r", "t", "mf", "k0", "k1", "k2", "k3", "k4", "k5", "nuc"].forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
+    const rgb = (hex) => [0, 2, 4].map((i) => parseInt(hex.slice(1 + i, 3 + i), 16) / 255);
+    ["#2C3D8F", "#34BDB8", "#A8402A", "#F08A3C", "#B05A92", "#FFE39A"].forEach((c, i) => gl.uniform3fv(U["k" + i], rgb(c)));
+    gl.uniform3fv(U.nuc, rgb("#FFF4D8"));
+
+    function desenhar(seg) {
+      const esc = Math.min(window.devicePixelRatio || 1, 1.5) * 0.6;
+      const w = Math.round(cv.clientWidth * esc);
+      const hh = Math.round(cv.clientHeight * esc);
+      if (cv.width !== w || cv.height !== hh) { cv.width = w; cv.height = hh; }
+      gl.viewport(0, 0, w, hh);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(U.r, w, hh);
+      gl.uniform1f(U.t, seg);
+      gl.uniform1f(U.mf, forca);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    function laco(agora) {
+      if (!visivel || document.hidden) { rodando = false; return; }
+      forca += (forcaAlvo - forca) * 0.08;
+      forcaAlvo *= 0.965;
+      desenhar((agora - inicio) / 1000);
+      requestAnimationFrame(laco);
+    }
+    function ligar() {
+      if (calmo) { desenhar(12); return; }
+      if (!rodando && visivel) { rodando = true; requestAnimationFrame(laco); }
+    }
+
+    new IntersectionObserver(([e]) => {
+      visivel = e.isIntersecting;
+      if (visivel) ligar();
+    }).observe(caixa);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) ligar(); });
+    window.addEventListener("resize", () => { if (calmo) desenhar(12); });
   });
 
   /* ---------- A távola ---------- */

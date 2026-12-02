@@ -33,6 +33,9 @@
   /* Pulsar: o amarelo-limão do pulso */
   --pulsar: #e4ff3a;
 
+  /* Nebulosa Studios: o laranja da Nebulosa da Lagoa */
+  --estudio: #f39a4a;
+
   --font-display: "Jost", "Futura", "Century Gothic", sans-serif;
   --font-text: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
 
@@ -212,6 +215,11 @@ button {
 .btn-estrela--pulsar {
   --cor-estrela: #f6ffc4;
   --brilho: 228, 255, 58;
+}
+
+.btn-estrela--estudio {
+  --cor-estrela: #fff4d8;
+  --brilho: 243, 154, 74;
 }
 
 .btn-estrela--apagada {
@@ -1152,6 +1160,88 @@ h2 {
   color: #f6ffc4;
 }
 
+/* Nebulosa Studios: o berçário de estrelas, com a Nebi no miolo */
+.fenomeno--estudio::before {
+  background: radial-gradient(ellipse 38% 50% at 66% 48%, rgba(243, 154, 74, 0.09), transparent 70%);
+}
+
+.fenomeno--estudio .catalogo,
+.fenomeno--estudio .fenomeno-links a {
+  color: var(--estudio);
+}
+
+.fenomeno--estudio :focus-visible {
+  outline-color: var(--estudio);
+}
+
+.fenomeno--estudio .fenomeno-marca--texto {
+  letter-spacing: 0.02em;
+}
+
+.estudio {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  container-type: inline-size;
+}
+
+.estudio-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* O gás se apaga antes da borda, como os feixes do pulsar */
+  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+}
+
+.estudio-nebi {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 0;
+  height: 0;
+}
+
+.estudio-nebi .olho {
+  position: absolute;
+  top: -3.4cqw;
+  width: 3.4cqw;
+  height: 5.4cqw;
+  border-radius: 99px;
+  background: radial-gradient(circle at 36% 28%, #fff4d8 0 17%, transparent 21%), #080a18;
+  transform: scaleY(0.06);
+  opacity: 0;
+  transition: transform 0.45s var(--curva), opacity 0.2s linear;
+}
+
+.estudio-nebi .olho.e { left: -4.6cqw; }
+.estudio-nebi .olho.d { left: 1.2cqw; }
+
+.estudio--acordada .estudio-nebi .olho {
+  transform: scaleY(1);
+  opacity: 1;
+  animation: nebi-pisca 6s 1.5s infinite;
+}
+
+@keyframes nebi-pisca {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+
+.estudio-botao {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: #fff4d8;
+}
+
+.estudio--acordada .estudio-botao {
+  opacity: 0;
+  visibility: hidden;
+}
+
 /* As próximas: nebulosa, região não mapeada */
 .fenomeno--nebulosa::before {
   background: radial-gradient(ellipse 38% 50% at 34% 50%, rgba(37, 99, 201, 0.14), transparent 70%);
@@ -1398,6 +1488,11 @@ h2 {
   box-shadow: 0 0 12px 2px rgba(228, 255, 58, 0.45);
 }
 
+.lugar--estudio span {
+  background: radial-gradient(circle at 34% 28%, #fff4d8, #f39a4a 50%, #34bdb8);
+  box-shadow: 0 0 12px 2px rgba(243, 154, 74, 0.45);
+}
+
 .lugar--vago {
   border-style: dashed;
 }
@@ -1623,6 +1718,7 @@ h2 {
 .rota--hellys { --cor: var(--atena); }
 .rota--innovar { --cor: var(--innovar); }
 .rota--pulsar { --cor: var(--pulsar); }
+.rota--estudio { --cor: var(--estudio); }
 .rota--pleiade { --cor: var(--estelar); }
 
 .rota .rota-num {
