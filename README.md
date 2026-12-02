@@ -54,3 +54,7 @@ msedge --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-bu
 ```
 
 Depois converta para JPEG em `public/og.jpg`.
+
+## Cache do navegador
+
+O GitHub Pages deixa o navegador guardar os arquivos por 10 minutos. Por isso o `index.html` chama `estilo.css?v=AAAAMMDD` e `site.js?v=AAAAMMDD`: a cada mudança nesses dois arquivos, troque a data do `?v=` para ninguém ficar com a versão velha.
